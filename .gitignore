@@ -1,0 +1,14 @@
+# secrets
+.env*
+*.key
+# large raw data and database backups
+/raw/
+/backups/
+# thesis papers
+*.docx
+*.pdf
+# computer clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.claude/settings.local.json

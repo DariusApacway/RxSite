@@ -1,0 +1,99 @@
+# RxSite plan
+
+Status: plan approved by the user, 2026-12-28. Open decisions below are still open. No code until the user says go.
+
+## What it does
+A visitor, without logging in, pins a site in Pasig City, sets a radius, and gets:
+- a 0-100 score for each of six factors, plus an overall score
+- map markers for pharmacies and landmarks
+- one plain advice sentence for each low factor
+- a side-by-side comparison of two sites
+
+Left out: logins, saved results, AI scoring, ranking many sites, admin page.
+
+## Tools
+- Plain HTML, CSS and JavaScript, with Leaflet + OpenStreetMap for the map
+- Supabase (PostgreSQL + PostGIS); one database function computes the score
+- Git + GitHub, published with GitHub Pages
+- Decided 2026-12-28: the user left the choice to us. The paper still says PHP, MySQL and Python and must be updated to match.
+
+## Screens
+1. Map: pin, radius, scores, markers, advice
+2. Compare: Site A and Site B
+3. About the data: sources, dates, credits, limits
+
+## Tables
+| Table | Holds |
+|---|---|
+| barangays | shape, population, seniors (60+) |
+| flood_zones | shape, level |
+| zoning_zones | shape, zone, whether drugstores are listed |
+| roads | line, road type |
+| places | pharmacies and landmarks: name, type, point |
+| criteria | weight, low-score limit, advice sentence |
+
+## Scoring
+All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
+
+| Factor | Rule |
+|---|---|
+| Accessibility | nearer to a main road and more road length nearby = higher |
+| Population | more people and seniors per km2 = higher |
+| Competition | fewer pharmacies per 10,000 people = higher |
+| Land use | drugstores listed for the zone = 100; otherwise 0 and "check with City Planning" |
+| Flood | none 100, low 70, medium 35, high 0 |
+| Amenities | more useful places nearby = higher |
+
+- Overall = each score x its weight, added together.
+- Bad flood or zoning always shows a warning, even when the overall score is good.
+- Pins outside Pasig are rejected. Only the part of the circle inside Pasig counts.
+- Barangay population is assumed to be spread evenly inside each barangay.
+- Suggested radius: 250 m to 2 km, starting at 500 m.
+
+## Data
+| Data | Source | Status |
+|---|---|---|
+| Flood | https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps (third-party copy of Project NOAH, ODbL) | checked, works |
+| Zoning | https://pasigcity.gov.ph/zoning-ordinance (image; no reuse licence seen) | partial: trace the zones that allow drugstores from the official map |
+| Population by age | https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020 (CC BY) | checked, all 30 barangays |
+| Barangay shapes | https://data.humdata.org/dataset/cod-ab-phl (CC BY-IGO) | checked, all 30; some outlines look doubtful |
+| Roads, amenities | OpenStreetMap (ODbL) | available |
+| Pharmacies | OpenStreetMap (125 found on 2026-12-27) | partial: check against FDA and chain lists |
+
+### File check, 2026-12-28
+- Census: 30 barangays, 803,159 people (same as the PSA report), 59,618 seniors aged 60+.
+- Match census to boundaries by barangay name. The codes differ; all 30 names are identical.
+- Flood (100-year), share of Pasig: none 29.6%, low 11.6%, medium 31.8%, high 27.0% (sampled about every 20 m).
+- Flood shapes for Pasig are roughly 4 MB before indexes, far below Supabase's 500 MB.
+- Concern: the outlines add up to 31.3 km2, while the PSA report lists an estimated 48.46 km2 for Pasig. Palatiw, Santo Tomas and Santa Cruz come out at about 90,000-119,000 people per km2, so their outlines may be too small. Compare with the city's zoning map before trusting population scores there.
+- Raw downloads are in temporary storage, not in this folder or Git. They can be downloaded again from the links above.
+
+## How we work
+For every step: make one change, test it in the browser, fix it, commit, push. Do not start the next step until this one works.
+
+## Build steps
+0. Permanent folder: OneDrive\Desktop\RxSite (done). Add a short CLAUDE.md that says "follow PLAN.md".
+1. Add .gitignore, make the first commit, push to GitHub.
+2. Map with pin and radius, tested with a simple local web server.
+3. Development database: barangays and population, read-only for visitors.
+4. Flood, then roads, then places (one commit each).
+5. Zoning: trace the drugstore-allowed zones from the city's official map, then spot-check known places.
+6. Scoring function, checked against sites worked out by hand.
+7. Scores, markers and advice on screen.
+8. Two-site comparison.
+9. Check every item of the ISO 25010 form.
+10. Create the live database from the same SQL files, publish on GitHub Pages, test the public link, export a backup.
+
+## Safety
+- The Supabase URL and public key are visible in the browser. That is normal. Row Level Security with read-only access protects the data.
+- Never put the service role key or database password in the site, in Git or in a chat.
+- The database function checks its inputs (inside Pasig, radius within limits).
+- Before running SQL that deletes or replaces data, export a backup first.
+- Git does not back up the database. Export it regularly.
+- GitHub Pages on a free account needs a PUBLIC repository: anyone can read the code and its history. Do not commit the thesis paper, personal details, or the city's zoning image unless reuse is allowed.
+- Free Supabase allows two active projects, exactly enough for development and live. Projects pause after about a week without use, so open the live one before the defense.
+
+## Open decisions
+1. Who gives the AHP judgments, and how many people?
+2. Flood map: 100-year? (suggested; matches NOAH's public site)
+3. Radius limits and starting value
