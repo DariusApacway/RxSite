@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RxSite: Pharmacy Location Checker for Pasig City</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section class="panel">
+      <h1>RxSite</h1>
+      <p>Check a pharmacy location in Pasig City. Click the map to drop a pin.</p>
+      <label for="radius">Radius: <output id="radius-text" for="radius">500 m</output></label>
+      <input type="range" id="radius" min="250" max="2000" step="50" value="500">
+      <button type="button" id="centre-pin">Put pin at map centre</button>
+      <p id="message" role="status">Loading the map…</p>
+    </section>
+    <div id="map" role="region" aria-label="Map of Pasig City"></div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="geo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

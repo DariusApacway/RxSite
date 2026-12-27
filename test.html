@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>RxSite tests</title></head>
+<body>
+<h1>RxSite tests</h1>
+<pre id="results">Running…</pre>
+<script src="geo.js"></script>
+<script>
+(async () => {
+  const ring = (await (await fetch("data/pasig.geojson")).json()).geometry.coordinates[0];
+  const places = [
+    ["Kapitolyo (inside)", 14.5715, 121.0600, true],
+    ["Pinagbuhatan (inside)", 14.5570, 121.0910, true],
+    ["Santolan (inside)", 14.6130, 121.0870, true],
+    ["Makati (outside, west)", 14.5547, 121.0244, false],
+    ["Cainta (outside, east)", 14.5786, 121.1222, false],
+    ["Quezon City Hall (outside, north)", 14.6466, 121.0500, false],
+    ["Taguig City Hall (outside, south)", 14.5276, 121.0709, false],
+  ];
+  const lines = places.map(([name, lat, lng, want]) =>
+    `${isInside(lat, lng, ring) === want ? "PASS" : "FAIL"}  ${name}`);
+  document.getElementById("results").textContent = lines.join("\n");
+})().catch((error) => { document.getElementById("results").textContent = "FAIL  " + error; });
+</script>
+</body>
+</html>

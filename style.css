@@ -1,0 +1,16 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; color: #1c1c1c; }
+main { display: flex; height: 100vh; height: 100dvh; }
+.panel { width: 300px; padding: 20px; overflow-y: auto; }
+h1 { margin: 0; font-size: 1.6rem; }
+label { display: block; margin-top: 20px; font-weight: 600; }
+input[type="range"], button { width: 100%; margin-top: 8px; }
+button { padding: 10px; font: inherit; cursor: pointer; }
+#map { flex: 1; }
+
+@media (max-width: 700px) {
+  main { flex-direction: column; }
+  .panel { width: 100%; padding: 12px; }
+  .panel p { margin: 8px 0; }
+  label { margin-top: 8px; }
+}

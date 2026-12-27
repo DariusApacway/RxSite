@@ -65,7 +65,8 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 - Match census to boundaries by barangay name. The codes differ; all 30 names are identical.
 - Flood (100-year), share of Pasig: none 29.6%, low 11.6%, medium 31.8%, high 27.0% (sampled about every 20 m).
 - Flood shapes for Pasig are roughly 4 MB before indexes, far below Supabase's 500 MB.
-- Concern: the outlines add up to 31.3 km2, while the PSA report lists an estimated 48.46 km2 for Pasig. Palatiw, Santo Tomas and Santa Cruz come out at about 90,000-119,000 people per km2, so their outlines may be too small. Compare with the city's zoning map before trusting population scores there.
+- City outline: confirmed. OpenStreetMap independently gives 30.8 km2 against our 31.3 km2, with 95% overlap. The PSA report's 48.46 km2 is an estimate and does not fit either map.
+- Barangay lines inside the city: less certain. Of 23 barangays compared with OpenStreetMap, most overlap 85% or more, but Rosario (61%), Manggahan, Maybunga and San Miguel (68%), San Joaquin (71%), Dela Paz (74%), Buting (78%) and Bagong Katipunan (82%) differ. Palatiw, Santo Tomas and Santa Cruz could not be compared and look too small. Check these against the city's zoning map in step 3.
 - Raw downloads are in temporary storage, not in this folder or Git. They can be downloaded again from the links above.
 
 ## How we work
@@ -73,8 +74,8 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 
 ## Build steps
 0. Permanent folder: OneDrive\Desktop\RxSite (done). Add a short CLAUDE.md that says "follow PLAN.md".
-1. Add .gitignore, make the first commit, push to GitHub.
-2. Map with pin and radius, tested with a simple local web server.
+1. Add .gitignore, make the first commit, push to GitHub. (done)
+2. Map with pin and radius, tested with a simple local web server. (done)
 3. Development database: barangays and population, read-only for visitors.
 4. Flood, then roads, then places (one commit each).
 5. Zoning: trace the drugstore-allowed zones from the city's official map, then spot-check known places.
