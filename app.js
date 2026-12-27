@@ -8,7 +8,7 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
 map.attributionControl.addAttribution(
-  'Boundary: <a href="https://data.humdata.org/dataset/cod-ab-phl">OCHA, NAMRIA, PSA</a>'
+  'City outline traced from the <a href="https://pasigcity.gov.ph/zoning-ordinance">Pasig City Zoning Map 2023</a>'
 );
 
 let pasig; // the city outline, once loaded

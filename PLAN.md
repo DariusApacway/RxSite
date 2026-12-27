@@ -56,7 +56,7 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 | Flood | https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps (third-party copy of Project NOAH, ODbL) | checked, works |
 | Zoning | https://pasigcity.gov.ph/zoning-ordinance (image; no reuse licence seen) | partial: trace the zones that allow drugstores from the official map |
 | Population by age | https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020 (CC BY) | checked, all 30 barangays |
-| Barangay shapes | https://data.humdata.org/dataset/cod-ab-phl (CC BY-IGO) | checked, all 30; some outlines look doubtful |
+| Barangay shapes | https://data.humdata.org/dataset/cod-ab-phl (CC BY-IGO) | checked, all 30; fitted to the city outline |
 | Roads, amenities | OpenStreetMap (ODbL) | available |
 | Pharmacies | OpenStreetMap (125 found on 2026-12-27) | partial: check against FDA and chain lists |
 
@@ -65,8 +65,10 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 - Match census to boundaries by barangay name. The codes differ; all 30 names are identical.
 - Flood (100-year), share of Pasig: none 29.6%, low 11.6%, medium 31.8%, high 27.0% (sampled about every 20 m).
 - Flood shapes for Pasig are roughly 4 MB before indexes, far below Supabase's 500 MB.
-- City outline: confirmed. OpenStreetMap independently gives 30.8 km2 against our 31.3 km2, with 95% overlap. The PSA report's 48.46 km2 is an estimate and does not fit either map.
-- Barangay lines inside the city: less certain. Of 23 barangays compared with OpenStreetMap, most overlap 85% or more, but Rosario (61%), Manggahan, Maybunga and San Miguel (68%), San Joaquin (71%), Dela Paz (74%), Buting (78%) and Bagong Katipunan (82%) differ. Palatiw, Santo Tomas and Santa Cruz could not be compared and look too small. Check these against the city's zoning map in step 3.
+- City outline: traced from the city's 2023 Official Zoning Map (34.4 km2 including rivers). The PSA/NAMRIA outline (31.3 km2) and OpenStreetMap (30.8 km2) both leave out land in eastern Dela Paz, Manggahan and Kalawaan that the city's map includes.
+- Barangay lines: PSA/NAMRIA shapes fitted to that outline. Leftover land joined the nearest barangay. They do not match the city's map exactly.
+- Effect on population: using OpenStreetMap's barangay lines instead changes the people counted in a 500 m circle by 8% typically and 39% at worst (200 random places); in a 1 km circle, 6% typically and 22% at worst. State this as a limitation in the paper.
+- Scripts used for the outline are in raw/boundary-work (not in Git).
 - Raw downloads are in temporary storage, not in this folder or Git. They can be downloaded again from the links above.
 
 ## How we work
@@ -76,7 +78,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 0. Permanent folder: OneDrive\Desktop\RxSite (done). Add a short CLAUDE.md that says "follow PLAN.md".
 1. Add .gitignore, make the first commit, push to GitHub. (done)
 2. Map with pin and radius, tested with a simple local web server. (done)
-3. Development database: barangays and population, read-only for visitors.
+3. Development database: barangays and population, read-only for visitors. (supabase/01_barangays.sql) (done)
 4. Flood, then roads, then places (one commit each).
 5. Zoning: trace the drugstore-allowed zones from the city's official map, then spot-check known places.
 6. Scoring function, checked against sites worked out by hand.
