@@ -5,34 +5,138 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RxSite: Pharmacy Location Checker for Pasig City</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></symbol>
+    <symbol id="i-accessibility" viewBox="0 0 24 24"><path d="M8 3 4 21M16 3l4 18M12 4v3M12 10.500v3M12 17v3"/></symbol>
+    <symbol id="i-population" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2.200.8 3.500 2.800 3.500 5.500"/></symbol>
+    <symbol id="i-competition" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 9l2-5h14l2 5c0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0C7.500 12 3 12 3 9zM10 20v-5h4v5"/></symbol>
+    <symbol id="i-land_use" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.500"/><rect x="13" y="13" width="8" height="8" rx="1.500"/><path d="M13 3h8v7h-8zM3 14h7v7H3z"/></symbol>
+    <symbol id="i-flood" viewBox="0 0 24 24"><path d="M2 7c2.500-2 4.500-2 7 0s4.500 2 7 0 4-1.800 6-.5M2 12.500c2.500-2 4.500-2 7 0s4.500 2 7 0 4-1.800 6-.5M2 18c2.500-2 4.500-2 7 0s4.500 2 7 0 4-1.800 6-.5"/></symbol>
+    <symbol id="i-amenities" viewBox="0 0 24 24"><path d="M3 9.500 12 4l9 5.500zM5 10v8M10 10v8M14 10v8M19 10v8M3 20.500h18"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></symbol>
+    <symbol id="i-pharmacy" viewBox="0 0 24 24"><rect x="1.500" y="7.500" width="21" height="9" rx="4.500" transform="rotate(-45 12 12)"/><path d="m9 9 6 6"/></symbol>
+    <symbol id="i-health" viewBox="0 0 24 24"><path d="M9 3.500h6V9h5.500v6H15v5.500H9V15H3.500V9H9z"/></symbol>
+    <symbol id="i-retail" viewBox="0 0 24 24"><path d="M3 9.500h18l-2 10.500H5zM8 9.500l3-6M16 9.500l-3-6M9.500 13v3.500M14.500 13v3.500"/></symbol>
+    <symbol id="i-school" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11.500V17c3.500 2.500 8.500 2.500 12 0v-5.500M22 9v6"/></symbol>
+    <symbol id="i-transport" viewBox="0 0 24 24"><rect x="4.500" y="3.500" width="15" height="14" rx="2.500"/><path d="M4.500 11h15M7.500 17.500V20M16.500 17.500V20M8 14.300h.01M16 14.300h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.500 2.500 20h19zM12 10v4.500M12 17.300h.01"/></symbol>
+    <symbol id="i-good" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8M15 7h6v6"/></symbol>
+    <symbol id="i-tip" viewBox="0 0 24 24"><path d="M9 17.500h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.500.9 1.100.9 1.800h5.200c0-.7.3-1.300.9-1.800A6 6 0 0 0 12 3z"/></symbol>
+  </svg>
+
+  <header>
+    <span class="logo"><svg><use href="#i-pin"/></svg></span>
+    <div><h1>RxSite</h1><p>Pharmacy location checker</p></div>
+    <nav><span aria-current="page">Location Analysis</span><button type="button" id="about-open">About</button></nav>
+    <span class="chip">Pasig City, NCR</span>
+  </header>
+
   <main>
-    <section class="panel">
-      <h1>RxSite</h1>
-      <p>Check a pharmacy location in Pasig City. Click the map to drop a pin.</p>
-      <label for="radius">Radius: <output id="radius-text" for="radius">500 m</output></label>
+    <section class="card setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Location parameters</h2>
+      <div class="place">
+        <span class="round"><svg><use href="#i-pin"/></svg></span>
+        <div><strong id="place-name">No location yet</strong><span id="place-point">Click the map to choose one</span></div>
+      </div>
+      <label for="radius">Analysis radius <output id="radius-text" for="radius">500 m</output></label>
       <input type="range" id="radius" min="250" max="2000" step="50" value="500">
-      <button type="button" id="centre-pin">Put pin at map centre</button>
-      <p id="message" role="status">Loading the map…</p>
-      <div id="result" hidden>
-        <h2>Overall score</h2>
-        <p class="overall"><strong id="overall"></strong> out of 100</p>
-        <p class="note" id="sample-note">Sample weights only. These scores are for testing, not for real decisions.</p>
-        <div id="warnings-box"><h2>Warnings</h2><ul id="warnings"></ul></div>
-        <h2>Scores by factor</h2>
-        <ul id="factors"></ul>
-        <div id="advice-box"><h2>Advice</h2><ul id="advice"></ul></div>
-        <h2>What is in the circle</h2>
-        <ul id="facts"></ul>
-        <details><summary>Pharmacies in the circle</summary><ul id="pharmacies"></ul></details>
-        <p class="legend"><span class="dot pharmacy"></span> Pharmacy <span class="dot landmark"></span> Landmark</p>
-        <p class="small">The score compares this site with the rest of Pasig. It does not promise that a business will succeed. Some pharmacies may be missing from the map.</p>
+      <div class="ends"><span>250 m</span><span>2 km</span></div>
+      <h3>Factor weights</h3>
+      <ul id="weights" class="plain"></ul>
+      <button type="button" id="centre-pin" class="primary"><svg><use href="#i-target"/></svg>Analyze map centre</button>
+      <dl>
+        <div><dt>Store format</dt><dd>Medium to large pharmacy</dd></div>
+        <div><dt>People</dt><dd>2020 Census</dd></div>
+        <div><dt>Flood</dt><dd>100-year flood map</dd></div>
+        <div><dt>Roads and places</dt><dd>December 2026</dd></div>
+      </dl>
+    </section>
+
+    <section class="middle" aria-labelledby="map-title">
+      <div class="title"><h2 id="map-title">Pasig City feasibility map</h2><p id="message" role="status">Loading the map…</p></div>
+      <div class="map-box">
+        <div id="map" role="region" aria-label="Map of Pasig City"></div>
+        <form id="search" role="search">
+          <svg><use href="#i-search"/></svg>
+          <input id="search-text" list="search-list" placeholder="Search barangay or landmark" aria-label="Search barangay or landmark" autocomplete="off">
+          <datalist id="search-list"></datalist>
+        </form>
+        <details class="float layers" id="layers">
+          <summary><svg><use href="#i-layers"/></svg>Map layers</summary>
+          <label><input type="checkbox" value="barangays"><i class="dot" style="background:#3b5bdb"></i>Barangay boundaries</label>
+          <label><input type="checkbox" value="roads"><i class="dot" style="background:#131c3a"></i>Main roads</label>
+          <label><input type="checkbox" value="zoning"><i class="dot" style="background:#b45309"></i>Zoning for drugstores</label>
+          <label><input type="checkbox" value="flood"><i class="dot" style="background:#dc2626"></i>Flood areas</label>
+          <label><input type="checkbox" value="places" checked><i class="dot" style="background:#7c3aed"></i>Places in the circle</label>
+        </details>
+        <details class="float legend" id="legend">
+          <summary>Legend</summary>
+          <ul class="plain">
+            <li><i class="dot" style="background:#7c3aed"></i>Pharmacy</li>
+            <li><i class="dot" style="background:#dc2626"></i>Hospital or clinic</li>
+            <li><i class="dot" style="background:#b45309"></i>Market, mall or supermarket</li>
+            <li><i class="dot" style="background:#0f766e"></i>School</li>
+            <li><i class="dot" style="background:#2563eb"></i>Transport</li>
+          </ul>
+          <ul class="plain" id="legend-flood" hidden>
+            <li><i style="background:#ffe066"></i>Low flood</li><li><i style="background:#ff9628"></i>Medium flood</li><li><i style="background:#c81414"></i>High flood</li>
+          </ul>
+          <ul class="plain" id="legend-zoning" hidden>
+            <li><i style="background:#2f9e44"></i>Drugstores listed</li><li><i style="background:#f2c94c"></i>Needs checking</li><li><i style="background:#868e96"></i>Not listed</li>
+          </ul>
+        </details>
+      </div>
+      <div class="below" id="below" hidden>
+        <div class="card"><h3 id="within"></h3><ul id="counts" class="plain"></ul>
+          <details><summary>Pharmacy names</summary><ul id="pharmacies"></ul></details></div>
+        <div class="card dark"><h3><svg><use href="#i-tip"/></svg>Site context</h3><p id="context"></p></div>
       </div>
     </section>
-    <div id="map" role="region" aria-label="Map of Pasig City"></div>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="title"><h2 id="results-title">Feasibility results</h2></div>
+      <p class="note" id="sample-note">Sample weights only. Scores are for testing, not for real decisions.</p>
+      <p class="card" id="empty">Click the map inside the blue outline, or search for a place, to see its score.</p>
+      <div id="result" hidden>
+        <div class="card dark overall">
+          <div class="ring" id="ring"><div><strong id="overall"></strong><span>out of 100</span></div></div>
+          <div><span class="badge" id="badge"></span><p id="verdict"></p></div>
+        </div>
+        <div class="card"><h3>Score per factor</h3><ul id="factors" class="plain"></ul></div>
+        <div class="card"><h3>Decision summary</h3><ul id="summary" class="plain"></ul></div>
+        <p class="small">The score compares this site with the rest of Pasig. It does not promise that a business will succeed.</p>
+      </div>
+    </section>
   </main>
+
+  <dialog id="about" aria-labelledby="about-title">
+    <h2 id="about-title">About RxSite</h2>
+    <p>RxSite is a student thesis project. It compares possible sites for medium and large pharmacies in Pasig City, using six factors.</p>
+    <h3>Where the data comes from</h3>
+    <ul>
+      <li>Population: <a href="https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020">2020 Census, PSA</a> (CC BY)</li>
+      <li>Barangay shapes: <a href="https://data.humdata.org/dataset/cod-ab-phl">OCHA, NAMRIA, PSA</a> (CC BY-IGO)</li>
+      <li>Flood: Project NOAH 100-year flood maps, from <a href="https://huggingface.co/datasets/bettergovph/project-noah-hazard-maps">this copy</a> (ODbL)</li>
+      <li>Roads, pharmacies, landmarks and unavailable areas: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), 28 December 2026</li>
+      <li>Zoning and city outline: traced from the <a href="https://pasigcity.gov.ph/zoning-ordinance">Pasig City 2023 Official Zoning Map</a></li>
+    </ul>
+    <h3>Limits to remember</h3>
+    <ul>
+      <li>The weights and score ranges are samples until experts are consulted.</li>
+      <li>Zoning is a guide only. Confirm it with Pasig City Hall.</li>
+      <li>"Probably not available" comes from how land is used. It does not show who owns a lot.</li>
+      <li>Barangay lines are approximate, and people are assumed to be spread evenly inside each barangay.</li>
+      <li>Some pharmacies may be missing, closed or misplaced on the map.</li>
+    </ul>
+    <form method="dialog"><button class="primary">Close</button></form>
+  </dialog>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="geo.js"></script>
   <script src="score.js"></script>
