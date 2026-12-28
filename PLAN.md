@@ -70,7 +70,7 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 | Population by age | https://data.humdata.org/dataset/popn-single-year-age-sex-and-barangay-census-2020 (CC BY) | checked, all 30 barangays |
 | Barangay shapes | https://data.humdata.org/dataset/cod-ab-phl (CC BY-IGO) | checked, all 30; fitted to the city outline |
 | Roads, amenities | OpenStreetMap (ODbL) | available |
-| Pharmacies | OpenStreetMap (125 found on 2026-12-27) | partial: check against FDA and chain lists |
+| Pharmacies | OpenStreetMap (136 in Pasig on 2026-12-28) | partial: group to check with pharmacy-checklist.csv |
 
 ### File check, 2026-12-28
 - Census: 30 barangays, 803,159 people (same as the PSA report), 59,618 seniors aged 60+.
@@ -81,6 +81,8 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 - Scripts used for the outline are in raw/boundary-work (not in Git).
 - Flood gap, fixed: the Metro Manila file stops at the old boundary, so eastern Pasig was filled from the Rizal file of the same source (that strip is 89-100% flood-prone). Whole city now: none 27.8%, low 11.1%, medium 32.6%, high 28.5%. After simplifying, 91.6% of 37,336 test spots keep the same level and 7.3% move by one level. State this in the paper.
 - Roads: OpenStreetMap copy of 2026-12-28, about 460 km of public roads in Pasig. About 107 km tagged private (mostly gated subdivisions) is left out because customers cannot freely use it; footpaths and service lanes (such as driveways) are left out too. Main road = motorway, trunk, primary or secondary. Main roads are kept up to 500 m past the city border. State this in the paper.
+- Places: OpenStreetMap copy of 2026-12-28, Pasig plus 2 km around it (the largest radius). 136 pharmacies in Pasig, 352 with the surroundings. Medical supply shops are not counted as pharmacies. Repeated points for the same place were joined. OpenStreetMap is volunteer-made, so the group must check pharmacy-checklist.csv before the counts are treated as complete.
+- For step 6: population is known only inside Pasig, so near the border "pharmacies per 10,000 people" must not divide pharmacies outside Pasig by people inside it.
 - Raw downloads are in temporary storage, not in this folder or Git. They can be downloaded again from the links above.
 
 ## How we work
@@ -91,7 +93,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 1. Add .gitignore, make the first commit, push to GitHub. (done)
 2. Map with pin and radius, tested with a simple local web server. (done)
 3. Development database: barangays and population, read-only for visitors. (supabase/01_barangays.sql) (done)
-4. Flood (supabase/02_flood_zones.sql, done), roads (supabase/03_roads.sql, done), then places (one commit each).
+4. Flood (supabase/02_flood_zones.sql), roads (supabase/03_roads.sql), places (supabase/04_places.sql) (done)
 5. Zoning: trace the drugstore-allowed zones from the city's official map, then spot-check known places.
 6. Scoring function, checked against sites worked out by hand.
 7. Scores, markers and advice on screen.
