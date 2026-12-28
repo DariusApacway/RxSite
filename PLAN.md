@@ -32,20 +32,23 @@ Left out: logins, saved results, AI scoring, ranking many sites, admin page.
 | roads | line, road type |
 | places | pharmacies and landmarks: name, type, point |
 | criteria | weight, low-score limit, advice sentence |
+| cutoffs | measurement that scores 0 and measurement that scores 100 |
 
 ## Scoring
 All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 
 | Factor | Rule |
 |---|---|
-| Accessibility | nearer to a main road and more road length nearby = higher |
-| Population | more people and seniors per km2 = higher |
-| Competition | fewer pharmacies per 10,000 people = higher |
-| Land use | drugstores listed for the zone = 100; otherwise 0 and "check with City Planning" |
-| Flood | none 100, low 70, medium 35, high 0 |
-| Amenities | more useful places nearby = higher |
+| Accessibility | average of: main road 500 m away = 0 to 50 m = 100; roads 5 to 20 km per km2 |
+| Population | average of: 8,000 to 36,000 people per km2; 800 to 2,300 seniors per km2 |
+| Competition | 5 or more pharmacies per 10,000 people = 0, none = 100; pharmacies just outside Pasig are reported but not scored |
+| Land use | zone at the pin: drugstores listed = 100, check = 50, not listed = 0 |
+| Flood | level at the pin: none 100, low 70, medium 35, high 0 |
+| Amenities | 0 to 30 hospitals, clinics, schools, markets, malls, supermarkets and transport stops per km2 |
 
 - Overall = each score x its weight, added together.
+- The number ranges come from about the 10th and 90th percentile of 250 random places in Pasig (500 m radius), rounded. They compare a site with the rest of Pasig; they do not prove business success.
+- Test on 2026-12-28: 45 sites matched a separate calculation within 0.05 points. At 500 m, the middle score was 52 for 200 random places and 62 for the 136 mapped pharmacies. This is only a sense check, since the weights are samples.
 - PLACEHOLDER weights, made up on 2026-12-28 so the system can be built and tested. They are not from experts or a study and must be replaced by AHP results before any score is presented as a finding:
 
 | Factor | Placeholder weight |
@@ -100,7 +103,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 3. Development database: barangays and population, read-only for visitors. (supabase/01_barangays.sql) (done)
 4. Flood (supabase/02_flood_zones.sql), roads (supabase/03_roads.sql), places (supabase/04_places.sql) (done)
 5. Zoning and unavailable areas (supabase/05_land.sql) (done)
-6. Scoring function, checked against sites worked out by hand.
+6. Scoring function, checked against sites worked out separately. (supabase/06_scoring.sql) (done)
 7. Scores, markers and advice on screen.
 8. Two-site comparison.
 9. Check every item of the ISO 25010 form.
