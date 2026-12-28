@@ -16,11 +16,26 @@
       <input type="range" id="radius" min="250" max="2000" step="50" value="500">
       <button type="button" id="centre-pin">Put pin at map centre</button>
       <p id="message" role="status">Loading the map…</p>
+      <div id="result" hidden>
+        <h2>Overall score</h2>
+        <p class="overall"><strong id="overall"></strong> out of 100</p>
+        <p class="note" id="sample-note">Sample weights only. These scores are for testing, not for real decisions.</p>
+        <div id="warnings-box"><h2>Warnings</h2><ul id="warnings"></ul></div>
+        <h2>Scores by factor</h2>
+        <ul id="factors"></ul>
+        <div id="advice-box"><h2>Advice</h2><ul id="advice"></ul></div>
+        <h2>What is in the circle</h2>
+        <ul id="facts"></ul>
+        <details><summary>Pharmacies in the circle</summary><ul id="pharmacies"></ul></details>
+        <p class="legend"><span class="dot pharmacy"></span> Pharmacy <span class="dot landmark"></span> Landmark</p>
+        <p class="small">The score compares this site with the rest of Pasig. It does not promise that a business will succeed. Some pharmacies may be missing from the map.</p>
+      </div>
     </section>
     <div id="map" role="region" aria-label="Map of Pasig City"></div>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="geo.js"></script>
+  <script src="score.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

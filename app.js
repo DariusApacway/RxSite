@@ -2,6 +2,8 @@ const message = document.getElementById("message");
 const radius = document.getElementById("radius");
 const radiusText = document.getElementById("radius-text");
 
+const result = document.getElementById("result");
+
 const map = L.map("map").setView([14.576, 121.085], 13);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -14,6 +16,10 @@ map.attributionControl.addAttribution(
 let pasig; // the city outline, once loaded
 let pin;
 let circle;
+let places = []; // pharmacies and landmarks, once loaded
+const markers = L.layerGroup().addTo(map);
+let timer;
+let request; // the score being asked for, so an older answer never replaces a newer one
 
 function placePin(point) {
   if (!pasig) return;
@@ -26,9 +32,53 @@ function placePin(point) {
     circle.setLatLng(point);
   } else {
     pin = L.marker(point, { interactive: false, keyboard: false, alt: "Chosen site" }).addTo(map);
-    circle = L.circle(point, { radius: Number(radius.value), color: "#b3261e", interactive: false }).addTo(map);
+    circle = L.circle(point, { radius: Number(radius.value), color: "#1c1c1c", weight: 2, fillOpacity: 0.05, interactive: false }).addTo(map);
   }
-  message.textContent = `Pin placed at ${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}.`;
+  result.hidden = true; // the old score belongs to the old pin
+  showPlaces();
+  updateScore();
+}
+
+function updateScore() {
+  clearTimeout(timer);
+  request?.abort();
+  request = new AbortController();
+  const { signal } = request;
+  message.textContent = "Working out the score…";
+  result.classList.add("old");
+  timer = setTimeout(async () => { // wait a moment, so dragging the slider asks only once
+    try {
+      const score = await scoreSite(pin.getLatLng(), Number(radius.value), signal);
+      if (signal.aborted) return;
+      showScore(score);
+      result.hidden = false;
+      result.classList.remove("old");
+      message.textContent = "Score ready.";
+    } catch (error) {
+      if (signal.aborted) return;
+      console.error(error);
+      result.hidden = true;
+      message.textContent = "The score did not load. Check your internet, then click the map again.";
+    }
+  }, 300);
+}
+
+function showPlaces() {
+  markers.clearLayers();
+  if (!pin) return;
+  const nearby = places.filter((place) =>
+    map.distance(pin.getLatLng(), place.point) <= Number(radius.value));
+  for (const { kind, name, point } of nearby) {
+    const popup = document.createElement("span");
+    popup.textContent = `${name ?? "No name"} (${KIND_NAMES[kind]})`;
+    const isPharmacy = kind === "pharmacy";
+    L.circleMarker(point, {
+      radius: isPharmacy ? 8 : 5, color: "#fff", weight: 1.5, fillOpacity: 1,
+      fillColor: isPharmacy ? "#b3261e" : "#1a56b0", bubblingMouseEvents: false,
+    }).bindPopup(popup).addTo(markers);
+  }
+  const names = nearby.filter((place) => place.kind === "pharmacy").map((place) => place.name ?? "No name").sort();
+  fillList("pharmacies", names.length ? names : ["None on the map"]);
 }
 
 map.on("click", (event) => placePin(event.latlng));
@@ -36,7 +86,10 @@ document.getElementById("centre-pin").addEventListener("click", () => placePin(m
 
 function showRadius() {
   radiusText.textContent = `${radius.value} m`;
-  if (circle) circle.setRadius(Number(radius.value));
+  if (!circle) return;
+  circle.setRadius(Number(radius.value));
+  showPlaces();
+  updateScore();
 }
 radius.addEventListener("input", showRadius);
 showRadius(); // some browsers keep the old slider position after a refresh
@@ -56,3 +109,12 @@ async function loadPasig() {
   }
 }
 loadPasig();
+
+loadPlaces().then((rows) => {
+  places = rows.map(({ kind, name, shape }) =>
+    ({ kind, name, point: [shape.coordinates[1], shape.coordinates[0]] }));
+  showPlaces();
+}).catch((error) => {
+  console.error(error);
+  fillList("pharmacies", ["The list did not load. Refresh the page to try again."]);
+});

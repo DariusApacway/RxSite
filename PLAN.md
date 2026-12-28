@@ -104,7 +104,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 4. Flood (supabase/02_flood_zones.sql), roads (supabase/03_roads.sql), places (supabase/04_places.sql) (done)
 5. Zoning and unavailable areas (supabase/05_land.sql) (done)
 6. Scoring function, checked against sites worked out separately. (supabase/06_scoring.sql) (done)
-7. Scores, markers and advice on screen.
+7. Scores, markers and advice on screen. (done)
 8. Two-site comparison.
 9. Check every item of the ISO 25010 form.
 10. Create the live database from the same SQL files, publish on GitHub Pages, test the public link, export a backup.
