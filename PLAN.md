@@ -45,6 +45,18 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 | Amenities | more useful places nearby = higher |
 
 - Overall = each score x its weight, added together.
+- PLACEHOLDER weights, made up on 2026-12-28 so the system can be built and tested. They are not from experts or a study and must be replaced by AHP results before any score is presented as a finding:
+
+| Factor | Placeholder weight |
+|---|---|
+| Population | 25% |
+| Accessibility | 20% |
+| Competition | 20% |
+| Land use | 15% |
+| Flood | 10% |
+| Amenities | 10% |
+
+- The site must show a visible "sample weights" note until they are replaced.
 - Bad flood or zoning always shows a warning, even when the overall score is good.
 - Pins outside Pasig are rejected. Only the part of the circle inside Pasig counts.
 - Barangay population is assumed to be spread evenly inside each barangay.
@@ -63,12 +75,11 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 ### File check, 2026-12-28
 - Census: 30 barangays, 803,159 people (same as the PSA report), 59,618 seniors aged 60+.
 - Match census to boundaries by barangay name. The codes differ; all 30 names are identical.
-- Flood (100-year), share of Pasig: none 29.6%, low 11.6%, medium 31.8%, high 27.0% (sampled about every 20 m).
-- Flood shapes for Pasig are roughly 4 MB before indexes, far below Supabase's 500 MB.
 - City outline: traced from the city's 2023 Official Zoning Map (34.4 km2 including rivers). The PSA/NAMRIA outline (31.3 km2) and OpenStreetMap (30.8 km2) both leave out land in eastern Dela Paz, Manggahan and Kalawaan that the city's map includes.
 - Barangay lines: PSA/NAMRIA shapes fitted to that outline. Leftover land joined the nearest barangay. They do not match the city's map exactly.
 - Effect on population: using OpenStreetMap's barangay lines instead changes the people counted in a 500 m circle by 8% typically and 39% at worst (200 random places); in a 1 km circle, 6% typically and 22% at worst. State this as a limitation in the paper.
 - Scripts used for the outline are in raw/boundary-work (not in Git).
+- Flood gap, fixed: the Metro Manila file stops at the old boundary, so eastern Pasig was filled from the Rizal file of the same source (that strip is 89-100% flood-prone). Whole city now: none 27.8%, low 11.1%, medium 32.6%, high 28.5%. After simplifying, 91.6% of 37,336 test spots keep the same level and 7.3% move by one level. State this in the paper.
 - Raw downloads are in temporary storage, not in this folder or Git. They can be downloaded again from the links above.
 
 ## How we work
@@ -79,7 +90,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 1. Add .gitignore, make the first commit, push to GitHub. (done)
 2. Map with pin and radius, tested with a simple local web server. (done)
 3. Development database: barangays and population, read-only for visitors. (supabase/01_barangays.sql) (done)
-4. Flood, then roads, then places (one commit each).
+4. Flood (supabase/02_flood_zones.sql, done), then roads, then places (one commit each).
 5. Zoning: trace the drugstore-allowed zones from the city's official map, then spot-check known places.
 6. Scoring function, checked against sites worked out by hand.
 7. Scores, markers and advice on screen.
