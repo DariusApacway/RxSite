@@ -28,6 +28,7 @@ Left out: logins, saved results, AI scoring, ranking many sites, admin page.
 | barangays | shape, population, seniors (60+) |
 | flood_zones | shape, level |
 | zoning_zones | shape, zone, whether drugstores are listed |
+| unavailable_areas | shape, kind, name: land that is probably not available |
 | roads | line, road type |
 | places | pharmacies and landmarks: name, type, point |
 | criteria | weight, low-score limit, advice sentence |
@@ -58,6 +59,7 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 
 - The site must show a visible "sample weights" note until they are replaced.
 - Bad flood or zoning always shows a warning, even when the overall score is good.
+- A pin on an unavailable area (added at the user's request, 2026-12-28) shows a "probably not available" warning. It does not change the score, and it never claims to know who owns the land.
 - Pins outside Pasig are rejected. Only the part of the circle inside Pasig counts.
 - Barangay population is assumed to be spread evenly inside each barangay.
 - Suggested radius: 250 m to 2 km, starting at 500 m.
@@ -83,6 +85,9 @@ All cut-offs and weights are PLACEHOLDERS until expert (AHP) judgments exist.
 - Roads: OpenStreetMap copy of 2026-12-28, about 460 km of public roads in Pasig. About 107 km tagged private (mostly gated subdivisions) is left out because customers cannot freely use it; footpaths and service lanes (such as driveways) are left out too. Main road = motorway, trunk, primary or secondary. Main roads are kept up to 500 m past the city border. State this in the paper.
 - Places: OpenStreetMap copy of 2026-12-28, Pasig plus 2 km around it (the largest radius). 136 pharmacies in Pasig, 352 with the surroundings. Medical supply shops are not counted as pharmacies. Repeated points for the same place were joined. OpenStreetMap is volunteer-made, so the group must check pharmacy-checklist.csv before the counts are treated as complete.
 - For step 6: population is known only inside Pasig, so near the border "pharmacies per 10,000 people" must not divide pharmacies outside Pasig by people inside it.
+- Zoning: traced by colour from the 2023 Official Zoning Map picture. Away from zone edges, 40,587 test spots all matched the picture; edges are smoothed and roads take the zone beside them. C-1, C-2, C-3 and SHZ list drugstores. PUD, R-5 and TZ are mixed use, marked "check". R-1 to R-4, I-3, GIZ, PRZ, UTS, CZ and WZ do not list them. "Not listed" is our reading of the ordinance, not a legal ruling: users must confirm with City Hall.
+- Zoning reality check: 112 of the 136 mapped pharmacies (82%) are in zones that list drugstores, which cover about 24% of the city.
+- Unavailable areas: OpenStreetMap land use (government, schools, hospitals, religious, cemeteries, parks, utilities, industrial sites of 5,000 m2 or more, gated subdivisions). A subdivision counts as gated if tagged so, or if 60% or more of its road length is private. This is NOT land ownership: titles are not public map data. Malls are not included because pharmacies can rent there.
 - Raw downloads are in temporary storage, not in this folder or Git. They can be downloaded again from the links above.
 
 ## How we work
@@ -94,7 +99,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 2. Map with pin and radius, tested with a simple local web server. (done)
 3. Development database: barangays and population, read-only for visitors. (supabase/01_barangays.sql) (done)
 4. Flood (supabase/02_flood_zones.sql), roads (supabase/03_roads.sql), places (supabase/04_places.sql) (done)
-5. Zoning: trace the drugstore-allowed zones from the city's official map, then spot-check known places.
+5. Zoning and unavailable areas (supabase/05_land.sql) (done)
 6. Scoring function, checked against sites worked out by hand.
 7. Scores, markers and advice on screen.
 8. Two-site comparison.
