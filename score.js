@@ -94,12 +94,15 @@ function showWeights(criteria) {
   }));
 }
 
-function showScore({ overall, factors, facts }) {
+const isWarning = (factor) => factor.id === "flood" || factor.id === "land_use";
+
+// A short plain sentence for each factor.
+function describe(facts) {
   const number = (value) => value.toLocaleString("en");
   const zone = facts.zone ? `${ZONE_NAMES[facts.zone]} zone (${facts.zone})` : "unknown zone";
   const outside = facts.pharmacies_outside_pasig;
   const pharmacies = (count) => `${count} ${count === 1 ? "pharmacy" : "pharmacies"}`;
-  const details = {
+  return {
     population: `About ${number(facts.people)} people, ${number(facts.seniors)} aged 60 or older`,
     accessibility: `Main road ${number(facts.main_road_m)} m away${facts.main_road_name ? ` (${facts.main_road_name})` : ""}`,
     competition: `${pharmacies(facts.pharmacies)} nearby${outside ? `, plus ${outside} outside Pasig (not scored)` : ""}. Fewer is better`,
@@ -107,6 +110,18 @@ function showScore({ overall, factors, facts }) {
     flood: `${FLOOD_NAMES[facts.flood_level]} at the pin (100-year flood)`,
     amenities: `${facts.amenities} landmarks nearby`,
   };
+}
+
+function warningsOf({ factors, facts }) {
+  return [
+    ...facts.unavailable.map(({ kind, name }) => ["Probably not available",
+      `This spot is mapped as ${UNAVAILABLE_NAMES[kind]}${name ? ` (${name})` : ""}. Ask the owner or City Hall.`]),
+    ...factors.filter((factor) => factor.advice && isWarning(factor)).map((factor) => [`Warning: ${factor.label}`, factor.advice]),
+  ];
+}
+
+function showScore({ overall, factors, facts }) {
+  const details = describe(facts);
   fillList("factors", factors.map((factor) => {
     const { label, tone } = band(factor.score);
     const row = factorRow(factor, details[factor.id], factor.score.toFixed(1), factor.score, tone);
@@ -114,13 +129,9 @@ function showScore({ overall, factors, facts }) {
     return row;
   }));
 
-  const isWarning = (factor) => factor.id === "flood" || factor.id === "land_use";
-  const low = factors.filter((factor) => factor.advice);
-  const lines = facts.unavailable.map(({ kind, name }) => ["alert", "var(--low)", "Probably not available",
-    `This spot is mapped as ${UNAVAILABLE_NAMES[kind]}${name ? ` (${name})` : ""}. Ask the owner or City Hall.`]);
-  lines.push(...low.filter(isWarning).map((factor) => ["alert", "var(--low)", `Warning: ${factor.label}`, factor.advice]));
+  const lines = warningsOf({ factors, facts }).map((warning) => ["alert", "var(--low)", ...warning]);
   const warned = lines.length > 0;
-  lines.push(...low.filter((factor) => !isWarning(factor)).map((factor) => ["tip", "var(--fair)", factor.label, factor.advice]));
+  lines.push(...factors.filter((factor) => factor.advice && !isWarning(factor)).map((factor) => ["tip", "var(--fair)", factor.label, factor.advice]));
   const strong = factors.filter((factor) => factor.score >= 70);
   if (strong.length) {
     lines.push(["good", "var(--good)", "Strong points", `${strong.map((factor) => factor.label).join(", ")}.`]);
@@ -142,6 +153,7 @@ function showScore({ overall, factors, facts }) {
     Moderate: "Mixed compared with the rest of Pasig.",
     Low: "Weak compared with the rest of Pasig.",
   }[label];
-  byId("context").textContent = `${zone[0].toUpperCase() + zone.slice(1)} with about ${number(facts.people)} people ` +
-    `and ${pharmacies(facts.pharmacies + outside)} in the circle. ${FLOOD_NAMES[facts.flood_level]} at the pin.`;
+  const count = facts.pharmacies + facts.pharmacies_outside_pasig;
+  byId("context").textContent = `${details.land_use} with about ${facts.people.toLocaleString("en")} people ` +
+    `and ${count} ${count === 1 ? "pharmacy" : "pharmacies"} in the circle. ${FLOOD_NAMES[facts.flood_level]} at the pin.`;
 }

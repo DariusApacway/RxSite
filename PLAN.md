@@ -106,7 +106,7 @@ For every step: make one change, test it in the browser, fix it, commit, push. D
 6. Scoring function, checked against sites worked out separately. (supabase/06_scoring.sql) (done)
 7. Scores, markers and advice on screen. (done)
    New look added after step 7, based on the group's design picture: three columns, map layers, legend and search. Weights are shown but not adjustable (they come from experts), the radius stays at 2 km (the data ends there), and there is no Recommendations tab (outside the plan). The words Favorable (70+), Moderate (40+) and Low are PLACEHOLDER bands.
-8. Two-site comparison.
+8. Two-site comparison. (done)
 9. Check every item of the ISO 25010 form.
 10. Create the live database from the same SQL files, publish on GitHub Pages, test the public link, export a backup.
 

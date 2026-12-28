@@ -70,16 +70,21 @@ function placePin(point) {
   }
   result.hidden = true; // the old score belongs to the old pin
   below.hidden = true;
+  byId("keep-a").disabled = false;
   showPinName();
   showPlaces();
   updateScore();
 }
 
+function siteName({ lat, lng }) {
+  const barangay = barangayAt([lat, lng]);
+  return barangay ? `Barangay ${barangay}` : "Chosen site";
+}
+
 function showPinName() {
   if (!pin) return;
   const { lat, lng } = pin.getLatLng();
-  const barangay = barangayAt([lat, lng]);
-  byId("place-name").textContent = barangay ? `Barangay ${barangay}` : "Chosen site";
+  byId("place-name").textContent = siteName({ lat, lng });
   byId("place-point").textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 }
 

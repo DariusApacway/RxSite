@@ -33,17 +33,19 @@
   <header>
     <span class="logo"><svg><use href="#i-pin"/></svg></span>
     <div><h1>RxSite</h1><p>Pharmacy location checker</p></div>
-    <nav><span aria-current="page">Location Analysis</span><button type="button" id="about-open">About</button></nav>
+    <nav><button type="button" id="analysis-open" aria-current="page">Location Analysis</button><button type="button" id="compare-open">Compare Locations</button><button type="button" id="about-open">About</button></nav>
     <span class="chip">Pasig City, NCR</span>
   </header>
 
-  <main>
+  <main id="analysis">
     <section class="card setup" aria-labelledby="setup-title">
       <h2 id="setup-title">Location parameters</h2>
       <div class="place">
         <span class="round"><svg><use href="#i-pin"/></svg></span>
         <div><strong id="place-name">No location yet</strong><span id="place-point">Click the map to choose one</span></div>
       </div>
+      <button type="button" id="keep-a" class="secondary" disabled>Keep as Site A</button>
+      <p class="small" id="site-a" role="status">To compare two sites, keep one as Site A, then drop another pin.</p>
       <label for="radius">Analysis radius <output id="radius-text" for="radius">500 m</output></label>
       <input type="range" id="radius" min="250" max="2000" step="50" value="500">
       <div class="ends"><span>250 m</span><span>2 km</span></div>
@@ -115,6 +117,20 @@
     </section>
   </main>
 
+  <section id="compare" class="compare" aria-labelledby="compare-title" hidden>
+    <div class="title"><h2 id="compare-title">Compare locations</h2><p id="compare-message" role="status"></p></div>
+    <div id="comparison" hidden>
+      <p class="note" id="compare-note">Sample weights only. Scores are for testing, not for real decisions.</p>
+      <p class="card dark" id="compare-verdict"></p>
+      <div class="card"><table>
+        <thead id="compare-head"></thead>
+        <tbody id="compare-rows"></tbody>
+      </table></div>
+      <p class="small">Both sites use the same radius. The scores compare the sites with the rest of Pasig. They do not promise that a business will succeed.</p>
+    </div>
+    <button type="button" class="primary" id="compare-back">Back to the map</button>
+  </section>
+
   <dialog id="about" aria-labelledby="about-title">
     <h2 id="about-title">About RxSite</h2>
     <p>RxSite is a student thesis project. It compares possible sites for medium and large pharmacies in Pasig City, using six factors.</p>
@@ -141,5 +157,6 @@
   <script src="geo.js"></script>
   <script src="score.js"></script>
   <script src="app.js"></script>
+  <script src="compare.js"></script>
 </body>
 </html>
